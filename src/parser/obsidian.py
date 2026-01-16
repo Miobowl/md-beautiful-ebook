@@ -1,17 +1,11 @@
 """Obsidian-flavored Markdown parser."""
 import re
 import yaml
-from markdown_it import MarkdownIt
+from src.parser.markdown import MarkdownParser
 
 
-class ObsidianParser:
+class ObsidianParser(MarkdownParser):
     """Parse Obsidian-flavored Markdown to HTML."""
-
-    def __init__(self):
-        """Initialize parser with Obsidian extensions."""
-        self.md = MarkdownIt("commonmark", {"html": True})
-        self.md.enable("table")
-        self.md.enable("strikethrough")
 
     def parse(self, text: str) -> str:
         """Parse Obsidian markdown to HTML.

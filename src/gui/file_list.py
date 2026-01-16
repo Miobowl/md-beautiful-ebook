@@ -73,10 +73,7 @@ class FileListWidget(QListWidget):
 
     def _has_file(self, path: Path) -> bool:
         """Check if file is already in list."""
-        for i in range(self.count()):
-            if self.item(i).path == path:
-                return True
-        return False
+        return any(self.item(i).path == path for i in range(self.count()))
 
     def _on_rows_moved(self):
         """Handle row reordering."""

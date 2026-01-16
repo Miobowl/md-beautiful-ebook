@@ -59,20 +59,7 @@ class HTMLRenderer:
         if not toc:
             return ""
 
-        items = []
-        for entry in toc:
-            title = entry.get("title", "")
-            anchor = entry.get("anchor", "")
-            page = entry.get("page", "")
-            indent = entry.get("level", 0) * 20
-
-            items.append(
-                f'<li style="margin-left: {indent}px;">'
-                f'<a href="#{anchor}">'
-                f'<span>{title}</span>'
-                f'<span class="page-num">{page}</span>'
-                f'</a></li>'
-            )
+        items = [self._render_toc_item(entry) for entry in toc]
 
         return f"""<nav class="toc">
 <h2>目 录</h2>
@@ -81,3 +68,18 @@ class HTMLRenderer:
 </ul>
 </nav>
 <div class="page-break"></div>"""
+
+    def _render_toc_item(self, entry: dict) -> str:
+        """Render a single TOC entry."""
+        title = entry.get("title", "")
+        anchor = entry.get("anchor", "")
+        page = entry.get("page", "")
+        indent = entry.get("level", 0) * 20
+
+        return (
+            f'<li style="margin-left: {indent}px;">'
+            f'<a href="#{anchor}">'
+            f'<span>{title}</span>'
+            f'<span class="page-num">{page}</span>'
+            f'</a></li>'
+        )

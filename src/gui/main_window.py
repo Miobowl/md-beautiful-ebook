@@ -60,6 +60,7 @@ class MainWindow(QMainWindow):
 
         self.files: list[Path] = []
         self.worker = None
+        self.progress_dialog = None
 
         self._setup_ui()
 
@@ -197,24 +198,24 @@ class MainWindow(QMainWindow):
 
     def _on_progress(self, message: str):
         """Handle progress update."""
-        if hasattr(self, 'progress_dialog'):
+        if self.progress_dialog:
             self.progress_dialog.setLabelText(message)
 
     def _on_generate_finished(self, output_dir: str):
         """Handle generation completion."""
-        if hasattr(self, 'progress_dialog'):
-            self.progress_dialog.close()
-        QMessageBox.information(
-            self,
-            "完成",
-            f"电子书已生成到:\n{output_dir}"
-        )
+        self._close_progress_dialog()
+        QMessageBox.information(self, "完成", f"电子书已生成到:\n{output_dir}")
 
     def _on_generate_error(self, error_msg: str):
         """Handle generation error."""
-        if hasattr(self, 'progress_dialog'):
-            self.progress_dialog.close()
+        self._close_progress_dialog()
         QMessageBox.critical(self, "错误", f"生成失败:\n{error_msg}")
+
+    def _close_progress_dialog(self):
+        """Close progress dialog if it exists."""
+        if self.progress_dialog:
+            self.progress_dialog.close()
+            self.progress_dialog = None
 
 
 class DropZone(QLabel):

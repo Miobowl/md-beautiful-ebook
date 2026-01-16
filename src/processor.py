@@ -33,49 +33,16 @@ class DocumentProcessor:
         Returns:
             Dict with 'html', 'toc', 'chapters', and 'toc_html'.
         """
-        chapters = []
-        toc = []
+        chapters = [self._process_chapter(f, author) for f in files]
+        toc = [
+            {"title": c["title"], "anchor": c["anchor"], "level": 0}
+            for c in chapters
+        ]
 
-        for file_path in files:
-            content = file_path.read_text(encoding="utf-8")
-            metadata, html = self.parser.parse_with_metadata(content)
-
-            chapter_title = metadata.get("title", file_path.stem)
-            anchor = self._make_anchor(chapter_title)
-
-            # Wrap chapter with anchor
-            chapter_html = f'<section id="{anchor}">\n{html}\n</section>'
-
-            # Create full standalone HTML for this chapter (for PDF with header)
-            chapter_full_html = self.renderer.render(
-                content=chapter_html,
-                title=chapter_title,
-                author=author,
-                toc=None,  # No TOC in individual chapters
-            )
-
-            chapters.append({
-                "title": chapter_title,
-                "content": html,
-                "html": chapter_html,
-                "full_html": chapter_full_html,
-            })
-
-            # Add to TOC (only document titles, not sub-headings)
-            toc.append({
-                "title": chapter_title,
-                "anchor": anchor,
-                "level": 0,
-            })
-
-        # Combine all chapters with page breaks between them
-        chapter_parts = []
-        for i, chapter in enumerate(chapters):
-            if i > 0:
-                # Add page break before each chapter (except the first)
-                chapter_parts.append('<div class="page-break"></div>')
-            chapter_parts.append(chapter["html"])
-        combined_html = "\n".join(chapter_parts)
+        # Combine chapters with page breaks
+        combined_html = '\n<div class="page-break"></div>\n'.join(
+            c["html"] for c in chapters
+        )
         full_html = self.renderer.render(
             content=combined_html,
             title=title,
@@ -140,6 +107,36 @@ class DocumentProcessor:
             title=title,
             author=author,
         )
+
+    def _process_chapter(self, file_path: Path, author: str) -> dict:
+        """Process a single chapter file.
+
+        Args:
+            file_path: Path to the markdown file.
+            author: Author name for metadata.
+
+        Returns:
+            Dict with chapter data including title, content, html, full_html, anchor.
+        """
+        content = file_path.read_text(encoding="utf-8")
+        metadata, html = self.parser.parse_with_metadata(content)
+
+        chapter_title = metadata.get("title", file_path.stem)
+        anchor = self._make_anchor(chapter_title)
+        chapter_html = f'<section id="{anchor}">\n{html}\n</section>'
+
+        return {
+            "title": chapter_title,
+            "anchor": anchor,
+            "content": html,
+            "html": chapter_html,
+            "full_html": self.renderer.render(
+                content=chapter_html,
+                title=chapter_title,
+                author=author,
+                toc=None,
+            ),
+        }
 
     def _make_anchor(self, text: str) -> str:
         """Create URL-safe anchor from text."""
