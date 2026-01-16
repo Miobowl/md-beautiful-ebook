@@ -6,3 +6,5 @@ ebooklib>=0.18
 pytest>=7.4.0
 pytest-qt>=4.2.0
 PyYAML>=6.0
+pikepdf>=8.0.0
+PyMuPDF>=1.20.0

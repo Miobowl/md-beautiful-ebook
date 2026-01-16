@@ -32,3 +32,10 @@ htmlcov/
 *.pdf
 *.epub
 output/
+
+# Test outputs
+test_output.html
+
+# Temp files
+NDH6SA~M
+=*
