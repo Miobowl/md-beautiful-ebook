@@ -63,3 +63,30 @@ class TestCallouts:
         md = "> [!tip] Pro tip\n> This is helpful"
         result = parser.parse(md)
         assert 'callout-tip' in result
+
+
+class TestFrontmatter:
+    """Test YAML frontmatter parsing."""
+
+    def test_extract_frontmatter(self):
+        """Test extracting frontmatter metadata."""
+        parser = ObsidianParser()
+        md = """---
+title: My Document
+author: John Doe
+---
+
+# Content here"""
+        metadata, content = parser.parse_with_metadata(md)
+        assert metadata["title"] == "My Document"
+        assert metadata["author"] == "John Doe"
+        assert "---" not in content
+        assert "Content here" in content
+
+    def test_no_frontmatter(self):
+        """Test document without frontmatter."""
+        parser = ObsidianParser()
+        md = "# Just content"
+        metadata, content = parser.parse_with_metadata(md)
+        assert metadata == {}
+        assert "Just content" in content

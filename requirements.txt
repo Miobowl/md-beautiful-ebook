@@ -5,3 +5,4 @@ playwright>=1.40.0
 ebooklib>=0.18
 pytest>=7.4.0
 pytest-qt>=4.2.0
+PyYAML>=6.0

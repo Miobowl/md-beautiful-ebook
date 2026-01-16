@@ -1,5 +1,6 @@
 """Obsidian-flavored Markdown parser."""
 import re
+import yaml
 from markdown_it import MarkdownIt
 
 
@@ -27,6 +28,31 @@ class ObsidianParser:
         text = self._process_wikilinks(text)
 
         return self.md.render(text)
+
+    def parse_with_metadata(self, text: str) -> tuple[dict, str]:
+        """Parse markdown and extract frontmatter metadata.
+
+        Args:
+            text: Markdown text possibly with YAML frontmatter.
+
+        Returns:
+            Tuple of (metadata dict, HTML content).
+        """
+        metadata = {}
+        content = text
+
+        # Check for frontmatter
+        if text.startswith('---'):
+            parts = text.split('---', 2)
+            if len(parts) >= 3:
+                try:
+                    metadata = yaml.safe_load(parts[1]) or {}
+                except yaml.YAMLError:
+                    metadata = {}
+                content = parts[2].strip()
+
+        html = self.parse(content)
+        return metadata, html
 
     def _process_callouts(self, text: str) -> str:
         """Convert > [!type] callouts to styled divs."""
