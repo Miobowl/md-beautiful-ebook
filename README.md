@@ -1,5 +1,10 @@
 # Markdown to eBook
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![GitHub stars](https://img.shields.io/github/stars/Miobowl/md-beautiful-ebook.svg)](https://github.com/Miobowl/md-beautiful-ebook/stargazers)
+[![GitHub last commit](https://img.shields.io/github/last-commit/Miobowl/md-beautiful-ebook.svg)](https://github.com/Miobowl/md-beautiful-ebook/commits/master)
+
 一个本地 GUI 工具，将多篇 Markdown 文件（支持 Obsidian 语法）合并处理成 PDF 或 EPUB 电子书。
 
 专为 **11 英寸 iPad Pro 竖屏阅读**优化排版。
