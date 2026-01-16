@@ -36,3 +36,30 @@ class TestWikilinks:
         result = parser.parse("See [[My Note|custom text]] here.")
         assert "custom text" in result
         assert "My Note" not in result
+
+
+class TestCallouts:
+    """Test callout syntax > [!type]."""
+
+    def test_parse_note_callout(self):
+        """Test note callout."""
+        parser = ObsidianParser()
+        md = "> [!note] Title\n> Content here"
+        result = parser.parse(md)
+        assert 'class="callout callout-note"' in result
+        assert "Title" in result
+        assert "Content here" in result
+
+    def test_parse_warning_callout(self):
+        """Test warning callout."""
+        parser = ObsidianParser()
+        md = "> [!warning]\n> Be careful!"
+        result = parser.parse(md)
+        assert 'callout-warning' in result
+
+    def test_parse_tip_callout(self):
+        """Test tip callout."""
+        parser = ObsidianParser()
+        md = "> [!tip] Pro tip\n> This is helpful"
+        result = parser.parse(md)
+        assert 'callout-tip' in result

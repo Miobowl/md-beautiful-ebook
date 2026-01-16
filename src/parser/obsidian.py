@@ -22,10 +22,49 @@ class ObsidianParser:
             HTML string.
         """
         # Pre-process Obsidian syntax
+        text = self._process_callouts(text)
         text = self._process_highlights(text)
         text = self._process_wikilinks(text)
 
         return self.md.render(text)
+
+    def _process_callouts(self, text: str) -> str:
+        """Convert > [!type] callouts to styled divs."""
+        lines = text.split('\n')
+        result = []
+        i = 0
+
+        while i < len(lines):
+            line = lines[i]
+            # Match callout start: > [!type] optional title
+            match = re.match(r'^>\s*\[!(\w+)\]\s*(.*)?$', line)
+
+            if match:
+                callout_type = match.group(1).lower()
+                title = match.group(2) or callout_type.capitalize()
+
+                # Collect callout content
+                content_lines = []
+                i += 1
+                while i < len(lines) and lines[i].startswith('>'):
+                    content = lines[i][1:].strip()
+                    if content:
+                        content_lines.append(content)
+                    i += 1
+
+                content_html = '<br>'.join(content_lines)
+                callout_html = (
+                    f'<div class="callout callout-{callout_type}">'
+                    f'<div class="callout-title">{title}</div>'
+                    f'<div class="callout-content">{content_html}</div>'
+                    f'</div>'
+                )
+                result.append(callout_html)
+            else:
+                result.append(line)
+                i += 1
+
+        return '\n'.join(result)
 
     def _process_highlights(self, text: str) -> str:
         """Convert ==highlight== to <mark> tags."""
